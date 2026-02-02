@@ -127,10 +127,16 @@ def clear_checkpoint():
 
 # ==================== COST ESTIMATION ====================
 
-def estimate_costs_and_time(num_blogs, use_opus, batch_size):
+def estimate_costs_and_time(num_blogs, model_name, batch_size):
     tokens_per_blog = 6000  # text + images
     total_tokens = tokens_per_blog * num_blogs + 3000
-    price = 0.075 if use_opus else 0.015
+    # Pricing per 1K tokens for each model
+    if "opus" in model_name.lower() or "claude" in model_name.lower():
+        price = 0.075
+    elif "gemini" in model_name.lower():
+        price = 0.012  # Gemini is cheaper
+    else:  # GPT
+        price = 0.015
     cost = (total_tokens / 1000) * price
     time_per_blog = 35  # seconds
     num_batches = (num_blogs + batch_size - 1) // batch_size
@@ -209,10 +215,23 @@ if checkpoint and not st.session_state.checkpoint_recovered:
 with st.sidebar:
     st.markdown("## ⚙️ Configuration")
     st.session_state['databricks_host'] = st.text_input("Databricks Host", value=os.getenv("DATABRICKS_HOST", ""), placeholder="https://...")
-    st.session_state['serving_endpoint'] = st.text_input("Text Model", value="databricks-meta-llama-3-1-70b-instruct")
-    st.session_state['vision_endpoint'] = st.text_input("Vision Model", value="databricks-gpt-4o")
-    st.session_state['use_opus'] = st.checkbox("Use Opus Model", value=True)
-    st.session_state['opus_endpoint'] = st.text_input("Opus Endpoint", value="databricks-claude-3-opus") if st.session_state['use_opus'] else ""
+    
+    # Simplified model selection - single dropdown
+    model_choice = st.selectbox(
+        "AI Model",
+        options=[
+            "databricks-gpt-5-2",
+            "databricks-claude-opus-4-5",
+            "databricks-gemini-3-pro"
+        ],
+        index=0,
+        help="Select the model for brand voice analysis and rewriting"
+    )
+    st.session_state['serving_endpoint'] = model_choice
+    st.session_state['opus_endpoint'] = model_choice  # Use same model for complex tasks
+    st.session_state['use_opus'] = "opus" in model_choice.lower()
+    
+    st.session_state['vision_endpoint'] = st.text_input("Vision Model", value="databricks-gpt-4o", help="For image analysis")
     st.session_state['batch_size'] = st.slider("Parallel Batch Size", 1, 8, 4)
     
     st.divider()
@@ -285,7 +304,7 @@ with tab1:
                             st.error("❌ Failed to scrape test blog")
             
             with c2:
-                estimate = estimate_costs_and_time(len(st.session_state.pending_blogs), st.session_state.get('use_opus', False), st.session_state.get('batch_size', 4))
+                estimate = estimate_costs_and_time(len(st.session_state.pending_blogs), st.session_state.get('serving_endpoint', 'databricks-gpt-5-2'), st.session_state.get('batch_size', 4))
                 st.info(f"💰 Est. Cost: ${estimate['cost_usd']:.2f}\n⏱️ Est. Time: {estimate['time_min']:.1f} min\n📝 Tokens: ~{estimate['total_tokens']:,}")
         
         # Show queue
