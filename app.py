@@ -143,6 +143,69 @@ def estimate_costs_and_time(num_blogs, model_name, batch_size):
     est_time = num_batches * time_per_blog * batch_size + 30
     return {"total_tokens": total_tokens, "cost_usd": cost, "time_sec": est_time, "time_min": est_time/60, "batches": num_batches}
 
+def fetch_sitemap_urls(sitemap_url="https://www.databricks.com/sitemap.xml", limit=40):
+    """Fetch blog URLs from Databricks sitemap."""
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+        response = requests.get(sitemap_url, headers=headers, timeout=30)
+        response.raise_for_status()
+        
+        # Parse XML
+        root = ET.fromstring(response.content)
+        
+        # Handle namespace
+        ns = {'ns': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        
+        urls = []
+        for url_elem in root.findall('.//ns:url/ns:loc', ns):
+            url = url_elem.text
+            # Filter for blog URLs
+            if '/blog/' in url and not url.endswith('/blog/'):
+                urls.append(url)
+        
+        # If no namespace, try without
+        if not urls:
+            for url_elem in root.findall('.//url/loc'):
+                url = url_elem.text
+                if '/blog/' in url and not url.endswith('/blog/'):
+                    urls.append(url)
+        
+        # Limit to requested number
+        return urls[:limit]
+    except Exception as e:
+        st.error(f"Failed to fetch sitemap: {str(e)}")
+        return []
+
+def fetch_rss_feed(rss_url="https://www.databricks.com/feed", limit=40):
+    """Fetch blog URLs from Databricks RSS feed."""
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+        response = requests.get(rss_url, headers=headers, timeout=30)
+        response.raise_for_status()
+        
+        # Parse RSS
+        root = ET.fromstring(response.content)
+        
+        urls = []
+        # Try RSS 2.0 format
+        for item in root.findall('.//item/link'):
+            url = item.text
+            if url:
+                urls.append(url)
+        
+        # Try Atom format
+        if not urls:
+            ns = {'atom': 'http://www.w3.org/2005/Atom'}
+            for entry in root.findall('.//atom:entry/atom:link', ns):
+                url = entry.get('href')
+                if url:
+                    urls.append(url)
+        
+        return urls[:limit]
+    except Exception as e:
+        st.error(f"Failed to fetch RSS: {str(e)}")
+        return []
+
 # ==================== QUALITY SCORING ====================
 
 def calculate_quality_score(blog_data, analysis):
@@ -265,9 +328,23 @@ with tab1:
         with c3:
             st.write(""); st.write("")
             if st.button("🔍 Discover", type="primary"):
-                with st.spinner("Discovering..."):
-                    # Discovery logic here
-                    st.success(f"Found blogs! Add them below.")
+                with st.spinner("Fetching blogs..."):
+                    if method == "Sitemap":
+                        discovered_urls = fetch_sitemap_urls(limit=limit)
+                    else:
+                        discovered_urls = fetch_rss_feed(limit=limit)
+                    
+                    if discovered_urls:
+                        # Add to pending blogs (avoid duplicates)
+                        new_urls = [url for url in discovered_urls if url not in st.session_state.pending_blogs]
+                        st.session_state.pending_blogs.extend(new_urls)
+                        st.success(f"✅ Added {len(new_urls)} new blogs to queue!")
+                        if len(new_urls) < len(discovered_urls):
+                            st.caption(f"({len(discovered_urls) - len(new_urls)} duplicates skipped)")
+                        time.sleep(1)
+                        st.rerun()
+                    else:
+                        st.error("❌ No blogs found. Try again or add URLs manually.")
     
     # URL input
     st.divider()
