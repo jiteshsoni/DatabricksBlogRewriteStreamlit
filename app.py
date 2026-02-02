@@ -231,7 +231,6 @@ with st.sidebar:
     st.session_state['opus_endpoint'] = model_choice  # Use same model for complex tasks
     st.session_state['use_opus'] = "opus" in model_choice.lower()
     
-    st.session_state['vision_endpoint'] = st.text_input("Vision Model", value="databricks-gpt-4o", help="For image analysis")
     st.session_state['batch_size'] = st.slider("Parallel Batch Size", 1, 8, 4)
     
     st.divider()
