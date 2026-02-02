@@ -47,16 +47,169 @@ os.makedirs(ANALYSES_DIR, exist_ok=True)
 
 st.set_page_config(page_title="Databricks Blog Rewrite v3.0", page_icon="🎯", layout="wide")
 
-# CSS styling
+# Enhanced CSS with animations
 st.markdown("""
 <style>
-    .main { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
-    .checkpoint-card { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); border-radius: 12px; padding: 20px; margin: 10px 0; }
-    .metric-card { background: linear-gradient(135deg, rgba(255,54,33,0.1) 0%, rgba(255,54,33,0.05) 100%); border: 1px solid rgba(255,54,33,0.2); border-radius: 12px; padding: 16px; text-align: center; }
-    .quality-excellent { color: #00ff88; font-weight: bold; }
-    .quality-good { color: #eab308; font-weight: bold; }
-    .quality-fair { color: #f97316; font-weight: bold; }
-    .quality-poor { color: #FF3621; font-weight: bold; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    * { font-family: 'Inter', sans-serif; }
+    
+    .main { 
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    
+    .animate-fade { animation: fadeIn 0.6s ease-out; }
+    .animate-slide { animation: slideIn 0.5s ease-out; }
+    
+    /* Cards with hover effects */
+    .checkpoint-card { 
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%); 
+        border: 1px solid rgba(34, 197, 94, 0.3); 
+        border-radius: 16px; 
+        padding: 24px; 
+        margin: 12px 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(34, 197, 94, 0.1);
+    }
+    .checkpoint-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(34, 197, 94, 0.2); }
+    
+    .metric-card { 
+        background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(249, 115, 22, 0.05) 100%); 
+        border: 1px solid rgba(249, 115, 22, 0.3); 
+        border-radius: 16px; 
+        padding: 20px; 
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .metric-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 40px rgba(249, 115, 22, 0.2); }
+    
+    .blog-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 16px;
+        margin: 8px 0;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.4s ease-out;
+    }
+    .blog-card:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(249, 115, 22, 0.4);
+        transform: translateX(4px);
+    }
+    
+    /* Quality badges */
+    .quality-excellent { 
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+        display: inline-block;
+    }
+    .quality-good { 
+        background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .quality-fair { 
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .quality-poor { 
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    
+    /* Progress indicators */
+    .status-pulse {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        animation: pulse 2s infinite;
+        margin-right: 8px;
+    }
+    
+    /* Tab styling */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background: rgba(255,255,255,0.03);
+        padding: 8px;
+        border-radius: 12px;
+    }
+    .stTabs [data-baseweb="tab"] {
+        font-size: 14px;
+        font-weight: 500;
+        color: #94a3b8;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+    .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
+        color: white !important;
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+        font-weight: 600;
+    }
+    
+    /* Buttons */
+    .stButton > button {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+    }
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+    }
+    
+    /* Input fields */
+    .stTextInput > div > div > input, .stTextArea textarea {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 10px !important;
+        color: white !important;
+        transition: all 0.3s ease;
+    }
+    .stTextInput > div > div > input:focus, .stTextArea textarea:focus {
+        border-color: #f97316 !important;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1) !important;
+    }
+    
+    /* Expander styling */
+    .streamlit-expanderHeader {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    
+    /* Sidebar */
+    .css-1d391kg { background: rgba(15, 23, 42, 0.95) !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -481,148 +634,331 @@ def validate_url(url):
 
 # ==================== TITLE ====================
 st.markdown("""
-<div style="text-align: center; padding: 30px 0;">
-    <h1 style="font-size: 42px; font-weight: 700;">🎯 Databricks Blog Rewrite v3.0</h1>
-    <p style="font-size: 16px; color: #888;">Advanced brand voice analysis with resume checkpoints, cost estimation, versioning & more</p>
+<div style="text-align: center; padding: 40px 0;" class="animate-fade">
+    <h1 style="font-size: 48px; font-weight: 700; margin-bottom: 16px; background: linear-gradient(135deg, #f97316 0%, #fb923c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+        🎯 Databricks Blog Rewrite
+    </h1>
+    <p style="font-size: 18px; color: #94a3b8; max-width: 600px; margin: 0 auto;">
+        AI-powered brand voice analysis & content rewriting
+    </p>
+    <div style="margin-top: 20px;">
+        <span style="background: rgba(249, 115, 22, 0.2); color: #fb923c; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 0 4px;">✨ v3.0</span>
+        <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 0 4px;">🤖 AI-Powered</span>
+        <span style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 0 4px;">⚡ Real-time</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
+
+# Dashboard metrics if model exists
+if st.session_state.brand_model:
+    bm = st.session_state.brand_model
+    st.markdown("<div class='animate-fade'>", unsafe_allow_html=True)
+    m1, m2, m3, m4 = st.columns(4)
+    with m1:
+        st.metric("Blogs Analyzed", bm.get('total_blogs_analyzed', 0), delta="+Live")
+    with m2:
+        quality = bm.get('avg_quality', 75)
+        st.metric("Avg Quality", f"{quality:.0f}/100", delta=get_quality_label(quality).split()[1])
+    with m3:
+        st.metric("Model Version", bm.get('version', '1.0'))
+    with m4:
+        terms = len(bm.get('key_terms', []))
+        st.metric("Key Terms", terms, delta="extracted")
+    st.markdown("</div>", unsafe_allow_html=True)
 
 # ==================== CHECKPOINT RECOVERY ====================
 checkpoint = load_checkpoint()
 if checkpoint and not st.session_state.checkpoint_recovered:
-    st.markdown("<div class='checkpoint-card'>", unsafe_allow_html=True)
-    st.warning("🔄 **Previous Session Found!**")
-    st.write(f"✅ {len(checkpoint.get('blogs_processed', []))} blogs analyzed | ⏳ {len(checkpoint.get('pending_blogs', []))} pending")
-    st.caption(f"Last saved: {checkpoint.get('timestamp', 'Unknown')}")
+    st.markdown("<div class='checkpoint-card animate-slide'>", unsafe_allow_html=True)
+    st.markdown("""
+        <div style="display: flex; align-items: center; margin-bottom: 16px;">
+            <span style="font-size: 32px; margin-right: 12px;">💾</span>
+            <div>
+                <h3 style="margin: 0; color: #22c55e; font-size: 20px;">Session Recovery Available</h3>
+                <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 14px;">Previous analysis interrupted</p>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    processed = len(checkpoint.get('blogs_processed', []))
+    pending = len(checkpoint.get('pending_blogs', []))
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.markdown(f"<div class='metric-card'><div style='font-size: 32px; font-weight: 700; color: #22c55e;'>{processed}</div><div style='font-size: 12px; color: #94a3b8;'>Completed</div></div>", unsafe_allow_html=True)
+    with col2:
+        st.markdown(f"<div class='metric-card'><div style='font-size: 32px; font-weight: 700; color: #f97316;'>{pending}</div><div style='font-size: 12px; color: #94a3b8;'>Pending</div></div>", unsafe_allow_html=True)
+    with col3:
+        st.markdown(f"<div class='metric-card'><div style='font-size: 32px; font-weight: 700; color: #3b82f6;'>{checkpoint.get('timestamp', 'Unknown')[:10]}</div><div style='font-size: 12px; color: #94a3b8;'>Last Saved</div></div>", unsafe_allow_html=True)
+    
+    st.markdown("<div style='margin-top: 20px;'></div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
-        if st.button("▶️ Resume", type="primary"):
+        if st.button("▶️ Resume Analysis", type="primary", use_container_width=True):
             st.session_state.pending_blogs = checkpoint.get('pending_blogs', [])
             st.session_state.individual_analyses = checkpoint.get('individual_analyses', [])
             if checkpoint.get('current_model'): st.session_state.brand_model = checkpoint['current_model']
             st.session_state.checkpoint_recovered = True
             st.rerun()
     with c2:
-        if st.button("🗑️ Clear"): clear_checkpoint(); st.session_state.checkpoint_recovered = True; st.rerun()
+        if st.button("🗑️ Discard", use_container_width=True): 
+            clear_checkpoint(); 
+            st.session_state.checkpoint_recovered = True; 
+            st.rerun()
     with c3:
-        if st.button("💾 Keep"): st.session_state.checkpoint_recovered = True; st.rerun()
+        if st.button("💾 Keep Later", use_container_width=True): 
+            st.session_state.checkpoint_recovered = True; 
+            st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
 # ==================== SIDEBAR ====================
 with st.sidebar:
-    st.markdown("## ⚙️ Configuration")
-    st.session_state['databricks_host'] = st.text_input("Databricks Host", value=os.getenv("DATABRICKS_HOST", ""), placeholder="https://...")
+    st.markdown("""
+        <div style="text-align: center; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+            <div style="font-size: 36px; margin-bottom: 8px;">🎯</div>
+            <div style="font-size: 18px; font-weight: 700; color: white;">Blog Rewrite</div>
+            <div style="font-size: 12px; color: #f97316;">v3.0 Pro</div>
+        </div>
+    """, unsafe_allow_html=True)
     
-    # Simplified model selection - single dropdown
-    model_choice = st.selectbox(
-        "AI Model",
-        options=[
-            "databricks-gpt-5-2",
-            "databricks-claude-opus-4-5",
-            "databricks-gemini-3-pro"
-        ],
-        index=0,
-        help="Select the model for brand voice analysis and rewriting"
-    )
-    st.session_state['serving_endpoint'] = model_choice
-    st.session_state['opus_endpoint'] = model_choice  # Use same model for complex tasks
-    st.session_state['use_opus'] = "opus" in model_choice.lower()
-    
-    st.session_state['batch_size'] = st.slider("Parallel Batch Size", 1, 8, 4)
+    with st.expander("🔧 Configuration", expanded=True):
+        st.session_state['databricks_host'] = st.text_input(
+            "Databricks Host", 
+            value=os.getenv("DATABRICKS_HOST", ""), 
+            placeholder="https://your-workspace.cloud.databricks.com",
+            help="Your Databricks workspace URL"
+        )
+        
+        # Model selection with icons
+        model_choice = st.selectbox(
+            "🤖 AI Model",
+            options=[
+                "databricks-gpt-5-2",
+                "databricks-claude-opus-4-5", 
+                "databricks-gemini-3-pro"
+            ],
+            index=0,
+            help="GPT-5.2: Balanced | Claude: Best quality | Gemini: Fastest"
+        )
+        st.session_state['serving_endpoint'] = model_choice
+        st.session_state['opus_endpoint'] = model_choice
+        st.session_state['use_opus'] = "opus" in model_choice.lower()
+        
+        # Show model characteristics
+        if "gpt" in model_choice.lower():
+            st.info("⚡ **Balanced**: Good quality & speed")
+        elif "claude" in model_choice.lower():
+            st.info("🎯 **Best Quality**: Most accurate analysis")
+        else:
+            st.info("🚀 **Fastest**: Quick processing")
+        
+        st.session_state['batch_size'] = st.slider(
+            "⚡ Parallel Processing", 
+            1, 8, 4,
+            help="Number of blogs to analyze simultaneously"
+        )
     
     st.divider()
-    st.markdown("### Model History")
-    history = load_model_history()
-    if history:
-        for i, h in enumerate(reversed(history[-5:])):
-            with st.expander(f"v{h['version']} ({h['blogs_count']} blogs)"):
-                st.caption(f"{h['timestamp'][:10]}")
-                if st.button(f"Load v{h['version']}", key=f"load_hist_{i}"):
-                    st.session_state.brand_model = h['model']
-                    st.rerun()
     
+    # Model History Section
+    with st.expander("📚 Model History", expanded=False):
+        history = load_model_history()
+        if history:
+            for i, h in enumerate(reversed(history[-5:])):
+                with st.container():
+                    st.markdown(f"""
+                        <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; margin: 8px 0; border-left: 3px solid #f97316;">
+                            <div style="font-weight: 600; color: white;">v{h['version']}</div>
+                            <div style="font-size: 12px; color: #94a3b8;">{h['blogs_count']} blogs • {h['timestamp'][:10]}</div>
+                        </div>
+                    """, unsafe_allow_html=True)
+                    if st.button(f"Load", key=f"load_hist_{i}", use_container_width=True):
+                        st.session_state.brand_model = h['model']
+                        st.rerun()
+        else:
+            st.caption("No history yet. Analyze blogs to save models.")
+    
+    # Current Model Status
     if st.session_state.brand_model:
         bm = st.session_state.brand_model
         st.divider()
-        st.success(f"✅ Model Loaded")
-        st.caption(f"v{bm.get('version', '1.0')} | {bm.get('total_blogs_analyzed', 0)} blogs | Quality: {get_quality_label(bm.get('avg_quality', 75))}")
+        st.markdown("""
+            <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%); padding: 16px; border-radius: 12px; border: 1px solid rgba(34, 197, 94, 0.3);">
+                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                    <span style="color: #22c55e; margin-right: 8px;">●</span>
+                    <span style="font-weight: 600; color: white;">Model Active</span>
+                </div>
+                <div style="font-size: 24px; font-weight: 700; color: white; margin-bottom: 4px;">v{bm.get('version', '1.0')}</div>
+                <div style="font-size: 13px; color: #94a3b8;">{bm.get('total_blogs_analyzed', 0)} blogs analyzed</div>
+            </div>
+        """.format(bm=bm), unsafe_allow_html=True)
 
 # ==================== TABS ====================
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["🔍 Analyze", "✍️ Rewrite", "🧪 Test", "🔎 Search", "💾 Export"])
 
 # TAB 1: Multi-Blog Analysis
 with tab1:
-    st.markdown("### Analyze Databricks Blogs")
+    st.markdown("""
+        <div style="display: flex; align-items: center; margin-bottom: 24px;">
+            <span style="font-size: 28px; margin-right: 12px;">🔍</span>
+            <div>
+                <h2 style="margin: 0; color: white; font-size: 24px;">Analyze Databricks Blogs</h2>
+                <p style="margin: 4px 0 0 0; color: #94a3b8; font-size: 14px;">Discover and analyze blog posts to extract brand voice patterns</p>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
-    # Auto-discover
-    with st.expander("🚀 Auto-Discover from Sitemap/RSS"):
+    # Auto-discover with enhanced UI
+    with st.expander("🚀 Auto-Discover Blogs", expanded=True):
+        st.markdown("<p style='color: #94a3b8; margin-bottom: 16px;'>Automatically fetch blog URLs from Databricks sitemap or RSS feed</p>", unsafe_allow_html=True)
+        
         c1, c2, c3 = st.columns([2, 2, 1])
-        with c1: method = st.selectbox("Source", ["Sitemap", "RSS"])
-        with c2: limit = st.slider("Blogs", 5, 50, 30)
+        with c1: 
+            method = st.selectbox("📡 Source", ["Sitemap (Recommended)", "RSS Feed"])
+            method = method.split()[0]  # Extract just "Sitemap" or "RSS"
+        with c2: 
+            limit = st.slider("📊 Number of Blogs", 5, 50, 30, help="How many blogs to fetch and analyze")
         with c3:
             st.write(""); st.write("")
-            if st.button("🔍 Discover", type="primary"):
-                with st.spinner("Fetching blogs..."):
+            if st.button("🔍 Discover", type="primary", use_container_width=True):
+                with st.spinner("🔍 Scanning for blogs..."):
+                    progress_text = st.empty()
+                    progress_bar = st.progress(0)
+                    
+                    progress_text.markdown("📡 **Step 1/2:** Fetching from source...")
+                    progress_bar.progress(30)
+                    
                     if method == "Sitemap":
                         discovered_urls = fetch_sitemap_urls(limit=limit)
                     else:
                         discovered_urls = fetch_rss_feed(limit=limit)
                     
+                    progress_text.markdown("📋 **Step 2/2:** Processing URLs...")
+                    progress_bar.progress(70)
+                    
                     if discovered_urls:
-                        # Add to pending blogs (avoid duplicates)
                         new_urls = [url for url in discovered_urls if url not in st.session_state.pending_blogs]
                         st.session_state.pending_blogs.extend(new_urls)
-                        st.success(f"✅ Added {len(new_urls)} new blogs to queue!")
+                        
+                        progress_bar.progress(100)
+                        progress_text.empty()
+                        
+                        st.success(f"✅ Found and added {len(new_urls)} new blogs!")
                         if len(new_urls) < len(discovered_urls):
-                            st.caption(f"({len(discovered_urls) - len(new_urls)} duplicates skipped)")
-                        time.sleep(1)
+                            st.info(f"💡 Skipped {len(discovered_urls) - len(new_urls)} duplicate URLs")
+                        time.sleep(1.5)
                         st.rerun()
                     else:
-                        st.error("❌ No blogs found. Try again or add URLs manually.")
+                        progress_bar.progress(100)
+                        progress_text.empty()
+                        st.error("❌ No blogs found. The source may be unavailable. Try adding URLs manually.")
     
-    # URL input
-    st.divider()
+    # URL input with better styling
+    st.markdown("<div style='margin: 24px 0;'></div>", unsafe_allow_html=True)
     c1, c2 = st.columns([4, 1])
     with c1:
-        url_input = st.text_input("Blog URL", placeholder="https://databricks.com/blog/...")
+        url_input = st.text_input("🔗 Or Add Blog URL Manually", placeholder="https://www.databricks.com/blog/...")
     with c2:
         st.write(""); st.write("")
-        if st.button("➕ Add", use_container_width=True) and url_input:
+        if st.button("➕ Add to Queue", use_container_width=True) and url_input:
             if url_input not in st.session_state.pending_blogs:
                 st.session_state.pending_blogs.append(url_input)
+                st.toast(f"✅ Added: {url_input[:50]}...", icon="📝")
                 st.rerun()
+            else:
+                st.toast("⚠️ URL already in queue", icon="⚠️")
     
-    # Show pending
+    # Show pending with enhanced UI
     if st.session_state.pending_blogs:
-        st.markdown(f"**📋 Queue ({len(st.session_state.pending_blogs)} blogs):**")
+        total_blogs = len(st.session_state.pending_blogs)
+        st.markdown(f"""
+            <div style="display: flex; align-items: center; justify-content: space-between; margin: 24px 0 16px 0;">
+                <div style="display: flex; align-items: center;">
+                    <span style="font-size: 24px; margin-right: 12px;">📋</span>
+                    <div>
+                        <h3 style="margin: 0; color: white; font-size: 18px;">Analysis Queue</h3>
+                        <p style="margin: 4px 0 0 0; color: #f97316; font-weight: 600;">{total_blogs} blogs ready</p>
+                    </div>
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
         
         # Preview mode
-        with st.expander("👁️ Preview Mode"):
-            st.markdown("**First 5 blogs to be analyzed:**")
-            for i, url in enumerate(st.session_state.pending_blogs[:5]):
-                valid = validate_url(url)
-                st.markdown(f"{'✅' if valid else '⚠️'} {i+1}. {url[:60]}...")
+        with st.expander("👁️ Preview & Validate"):
+            st.markdown("<p style='color: #94a3b8; margin-bottom: 12px;'>Preview first 5 blogs and validate accessibility</p>", unsafe_allow_html=True)
+            
+            preview_container = st.container()
+            with preview_container:
+                valid_count = 0
+                for i, url in enumerate(st.session_state.pending_blogs[:5]):
+                    col1, col2 = st.columns([10, 2])
+                    with col1:
+                        valid = validate_url(url)
+                        if valid:
+                            valid_count += 1
+                            icon = "✅"
+                            color = "#22c55e"
+                        else:
+                            icon = "⚠️"
+                            color =="#eab308"
+                        st.markdown(f"""
+                            <div class="blog-card" style="border-left: 3px solid {color};">
+                                <span style="margin-right: 8px;">{icon}</span>
+                                <span style="color: #e2e8f0; font-size: 14px;">{url[:70]}{'...' if len(url) > 70 else ''}</span>
+                            </div>
+                        """, unsafe_allow_html=True)
+            
+            # Validation summary
+            if valid_count < 5:
+                st.warning(f"⚠️ {5 - valid_count} of 5 preview URLs may be inaccessible. Analysis may fail for those.")
             
             c1, c2 = st.columns(2)
             with c1:
-                if st.button("🧪 Test One Blog"):
-                    with st.spinner("Testing sample blog..."):
+                if st.button("🧪 Test Sample Blog"):
+                    with st.spinner("📡 Fetching sample blog..."):
                         test_data = scrape_blog_content(st.session_state.pending_blogs[0])
                         if test_data:
-                            st.success(f"✅ Test successful! Length: {len(test_data['text'])} chars, Images: {len(test_data['images'])}")
+                            col1, col2, col3 = st.columns(3)
+                            with col1:
+                                st.metric("Content Length", f"{len(test_data['text']):,} chars")
+                            with col2:
+                                st.metric("Images Found", len(test_data['images']))
+                            with col3:
+                                st.metric("Status", "✅ Scrapable")
+                            st.success("✅ Sample blog successfully scraped! Ready for analysis.")
                         else:
-                            st.error("❌ Failed to scrape test blog")
+                            st.error("❌ Failed to scrape sample. Check if URL is accessible.")
             
             with c2:
-                estimate = estimate_costs_and_time(len(st.session_state.pending_blogs), st.session_state.get('serving_endpoint', 'databricks-gpt-5-2'), st.session_state.get('batch_size', 4))
-                st.info(f"💰 Est. Cost: ${estimate['cost_usd']:.2f}\n⏱️ Est. Time: {estimate['time_min']:.1f} min\n📝 Tokens: ~{estimate['total_tokens']:,}")
+                estimate = estimate_costs_and_time(total_blogs, st.session_state.get('serving_endpoint', 'databricks-gpt-5-2'), st.session_state.get('batch_size', 4))
+                
+                st.markdown(f"""
+                    <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 16px;">
+                        <div style="font-size: 12px; color: #60a5fa; margin-bottom: 8px; font-weight: 600;">📊 ESTIMATED COSTS</div>
+                        <div style="font-size: 24px; font-weight: 700; color: white; margin-bottom: 4px;">${estimate['cost_usd']:.2f}</div>
+                        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 8px;">⏱️ {estimate['time_min']:.1f} minutes</div>
+                        <div style="font-size: 12px; color: #64748b;">📝 ~{estimate['total_tokens']:,} tokens • {estimate['batches']} batches</div>
+                    </div>
+                """, unsafe_allow_html=True)
         
-        # Show queue
+        # Show queue with enhanced cards
+        st.markdown("<div style='margin: 16px 0; max-height: 400px; overflow-y: auto;'>", unsafe_allow_html=True)
         for i, url in enumerate(st.session_state.pending_blogs):
-            c1, c2 = st.columns([10, 1])
-            with c1: st.markdown(f"<div style='background: rgba(255,255,255,0.05); padding: 8px; border-radius: 8px; margin: 4px 0;'>{i+1}. {url}</div>", unsafe_allow_html=True)
+            c1, c2 = st.columns([11, 1])
+            with c1:
+                st.markdown(f"""
+                    <div class="blog-card animate-slide" style="animation-delay: {i * 0.05}s;">
+                        <div style="display: flex; align-items: center;">
+                            <span style="background: rgba(249, 115, 22, 0.2); color: #fb923c; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-right: 12px;">#{i+1}</span>
+                            <span style="color: #e2e8f0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{url}</span>
+                        </div>
+                    </div>
+                """, unsafe_allow_html=True)
             with c2:
-                if st.button("🗑️", key=f"rem_{i}"): st.session_state.pending_blogs.pop(i); st.rerun()
+                if st.button("🗑️", key=f"rem_{i}", help="Remove from queue"):
+                    st.session_state.pending_blogs.pop(i)
+                    st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
         
         # Analyze buttons
         c1, c2, c3, c4 = st.columns([2, 2, 2, 2])
